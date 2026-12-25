@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.kdji.kbmusic",
+  "appName": "靠北音乐",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "url": "https://k-dji.github.io/music/",
+    "cleartext": false,
+    "allowNavigation": ["k-dji.github.io", "kaobei-music.pages.dev", "api.kfjie.me", "met.liiiu.cn", "api.qijieya.cn", "api.injahow.cn", "api.vkeys.cn"]
+  }
+}

@@ -1,0 +1,102 @@
+name: Build KB Music APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'native/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kbmusic-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK packages
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SDKM" ]; then
+            yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+            "$SDKM" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p native/www
+          curl -fL --retry 3 "https://k-dji.github.io/music/index.html" -o native/www/index.html
+
+      - name: Install Capacitor
+        working-directory: native
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        working-directory: native
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Patch Android permissions
+        run: |
+          python3 - <<'PY'
+          p = 'native/android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          anchor = '<uses-permission android:name="android.permission.INTERNET" />'
+          for perm in ['WAKE_LOCK', 'FOREGROUND_SERVICE', 'ACCESS_NETWORK_STATE']:
+              line = '<uses-permission android:name="android.permission.%s" />' % perm
+              if perm not in s:
+                  s = s.replace(anchor, anchor + '\n    ' + line)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+
+      - name: Build debug APK
+        working-directory: native/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Stage APK
+        run: cp native/android/app/build/outputs/apk/debug/app-debug.apk KB-Music-v1.4.0.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KB-Music-v1.4.0-apk
+          path: KB-Music-v1.4.0.apk
+          retention-days: 90
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.4.0
+          name: 靠北音乐 KB Music v1.4.0（Android APK）
+          make_latest: true
+          files: KB-Music-v1.4.0.apk
+          body: |
+            **靠北音乐 · KB Music Android 版 v1.4.0**
+
+            - 融合 Meting Player 多音源解析与容错引擎
+            - 清理编辑器残留与小程序专属内容（AppID / wx API / 云开发等）
+            - Capacitor WebView 加载 https://k-dji.github.io/music/ ，网页更新后重开 App 即生效
+            - 已声明权限：INTERNET / ACCESS_NETWORK_STATE / WAKE_LOCK / FOREGROUND_SERVICE
