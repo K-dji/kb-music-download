@@ -1,0 +1,97 @@
+name: Build Meting Player APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'meting/**'
+      - '.github/workflows/build-meting-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meting-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK packages
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SDKM" ]; then
+            yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+            "$SDKM" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
+      - name: Install Capacitor
+        working-directory: meting
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        working-directory: meting
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Patch Android permissions & manifest
+        run: |
+          python3 - <<'PY'
+          p = 'meting/android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          anchor = '<uses-permission android:name="android.permission.INTERNET" />'
+          for perm in ['WAKE_LOCK', 'FOREGROUND_SERVICE', 'ACCESS_NETWORK_STATE']:
+              line = '<uses-permission android:name="android.permission.%s" />' % perm
+              if perm not in s:
+                  s = s.replace(anchor, anchor + '\n    ' + line)
+          s = s.replace('android:allowBackup="true"', 'android:allowBackup="true"')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+
+      - name: Build debug APK
+        working-directory: meting/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Stage APK
+        run: cp meting/android/app/build/outputs/apk/debug/app-debug.apk MetingPlayer-v0.8.1.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetingPlayer-v0.8.1-apk
+          path: MetingPlayer-v0.8.1.apk
+          retention-days: 90
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: meting-v0.8.1
+          name: Meting Player v0.8.1（Android APK）
+          make_latest: true
+          files: MetingPlayer-v0.8.1.apk
+          body: |
+            **Meting Player v0.8.1 · Android APK**
+
+            - 由微信小程序 MetingPlayer 清理转换而来，去除 AppID / wx.cloud / 白名单诊断 / AI 密钥与调试模块
+            - 保留多音源搜索与解析（kfjie / 清羽 / qijieya / injahow、酷狗/网易/腾讯/酷我/咪咕）、播放地址本地缓存、歌词、收藏、队列、主题切换
+            - Capacitor 内嵌 H5 资源，打开即用，无需额外部署网页

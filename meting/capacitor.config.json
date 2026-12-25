@@ -1,0 +1,17 @@
+{
+  "appId": "com.kdji.metingplayer",
+  "appName": "Meting Player",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": ["api.kfjie.me", "met.liiiu.cn", "api.qijieya.cn", "api.injahow.cn", "music.126.net", "kugou.com", "kgimg.com", "itunes.apple.com"]
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
