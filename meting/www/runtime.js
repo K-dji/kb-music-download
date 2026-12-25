@@ -540,8 +540,14 @@
       else data = await res.text();
       return { statusCode: res.status, data, header: {}, errMsg: 'request:ok' };
     });
-    const promise = (cap && cap.request ? cap.request({ url, method, headers, data: body || o.data, responseType: o.responseType === 'arraybuffer' ? 'arraybuffer' : undefined })
-      .then((res) => ({ statusCode: res.status, data: res.data, header: res.headers || {}, errMsg: 'request:ok' }))
+    const promise = (cap && cap.request ? cap.request({ url, method, headers, data: typeof body === 'string' ? body : undefined, responseType: o.responseType === 'arraybuffer' ? 'arraybuffer' : undefined })
+      .then((res) => {
+        let data = res.data;
+        if (typeof data === 'string' && o.responseType !== 'arraybuffer') {
+          try { data = JSON.parse(data); } catch (_) {}
+        }
+        return { statusCode: res.status, data, header: res.headers || {}, errMsg: 'request:ok' };
+      })
       .catch(() => runFetch()) : runFetch());
     promise.then((res) => {
       done(o.success, res);
