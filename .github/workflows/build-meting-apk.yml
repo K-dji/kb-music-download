@@ -73,25 +73,26 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Stage APK
-        run: cp meting/android/app/build/outputs/apk/debug/app-debug.apk MetingPlayer-v0.8.1.apk
+        run: cp meting/android/app/build/outputs/apk/debug/app-debug.apk MetingPlayer-v1.0.0.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: MetingPlayer-v0.8.1-apk
-          path: MetingPlayer-v0.8.1.apk
+          path: MetingPlayer-v1.0.0.apk
           retention-days: 90
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: meting-v0.8.1
-          name: Meting Player v0.8.1（Android APK）
+          tag_name: meting-v1.0.0
+          name: Meting Player v1.0.0（原版）（Android APK）
           make_latest: true
-          files: MetingPlayer-v0.8.1.apk
+          files: MetingPlayer-v1.0.0.apk
           body: |
-            **Meting Player v0.8.1 · Android APK**
+            **Meting Player v1.0.0（原版） · Android APK**
 
-            - 由微信小程序 MetingPlayer 清理转换而来，去除 AppID / wx.cloud / 白名单诊断 / AI 密钥与调试模块
-            - 保留多音源搜索与解析（kfjie / 清羽 / qijieya / injahow、酷狗/网易/腾讯/酷我/咪咕）、播放地址本地缓存、歌词、收藏、队列、主题切换
+            - 原版 MetingPlayer 小程序源码原样打包（仅清理无关文档与类型声明，不改动页面、逻辑与界面）
+            - 完整保留原版多音源解析、AI 点歌、主题、歌词、收藏、队列等全部功能
+            - Capacitor 原生壳提供 wx API 兼容层，内置 H5 资源，无需额外部署网页
             - Capacitor 内嵌 H5 资源，打开即用，无需额外部署网页

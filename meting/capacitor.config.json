@@ -9,7 +9,11 @@
   "server": {
     "androidScheme": "https",
     "cleartext": false,
-    "allowNavigation": ["api.kfjie.me", "met.liiiu.cn", "api.qijieya.cn", "api.injahow.cn", "music.126.net", "kugou.com", "kgimg.com", "itunes.apple.com"]
+    "allowNavigation": [
+      "api.kfjie.me", "met.liiiu.cn", "api.qijieya.cn", "api.injahow.cn",
+      "api.i-meto.com", "open.bigmodel.cn", "itunes.apple.com",
+      "music.126.net", "kugou.com", "kgimg.com", "www.soundhelix.com"
+    ]
   },
   "plugins": {
     "CapacitorHttp": { "enabled": true }

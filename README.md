@@ -4,7 +4,7 @@
 
 | 文件 | 版本 | 平台 |
 |---|---|---|
-| [MetingPlayer-v0.8.1.apk](releases/download/meting-v0.8.1/MetingPlayer-v0.8.1.apk) | v0.8.1 | Android |
+| [MetingPlayer-v1.0.0.apk](releases/download/meting-v1.0.0/MetingPlayer-v1.0.0.apk) | v1.0.0（原版） | Android |
 
 ## 靠北音乐 · KB Music
 

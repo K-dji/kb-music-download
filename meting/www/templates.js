@@ -444,10 +444,16 @@ Object.assign(window.__MP_TPL__, {
     out += rt.comp("app-bar", {}, {"menu":"onMenu","search":"onSearch","home":"onHome"}, {});
     out += "<div" + " class=\"" + "view" + "\"" + ">";
     out += "<div" + " class=\"" + "page" + "\"" + ">";
-    out += "<span" + " class=\"" + "notice__text" + "\"" + ">";
-    out += rt.e(rt.x("notice", data, scope));
-    out += "</span>";
-    out += "</div>";
+    if (rt.x("demo && notice", data, scope)) {
+      out += "<div" + " class=\"" + "notice" + "\"" + ">";
+      out += "<div" + " class=\"" + "notice__dot" + "\"" + ">";
+      out += "!";
+      out += "</div>";
+      out += "<span" + " class=\"" + "notice__text" + "\"" + ">";
+      out += rt.e(rt.x("notice", data, scope));
+      out += "</span>";
+      out += "</div>";
+    }
     out += "<div" + " class=\"" + "refresh-bar" + "\"" + ">";
     out += "<span" + " class=\"" + "refresh-bar__text" + "\"" + ">";
     out += rt.e(rt.x("refreshing ? '正在换一批…' : '下拉刷新，换一批新歌'", data, scope));
@@ -520,10 +526,10 @@ Object.assign(window.__MP_TPL__, {
     }
     {
       const __prevScope = scope;
-      const __src_0_75 = rt.x("sections", data, scope);
+      const __src_0_80 = rt.x("sections", data, scope);
       scope = Object.assign({}, scope);
-      for (const index of rt.keys(__src_0_75)) {
-        scope["section"] = rt.at(__src_0_75, index);
+      for (const index of rt.keys(__src_0_80)) {
+        scope["section"] = rt.at(__src_0_80, index);
         scope["index"] = index;
         out += "<div" + " class=\"" + "section" + "\"" + ">";
         out += "<div" + " class=\"" + "section-head" + "\"" + ">";
@@ -588,7 +594,7 @@ Object.assign(window.__MP_TPL__, {
     out += "精选歌单";
     out += "</span>";
     out += "<span" + " class=\"" + "section-sub" + "\"" + ">";
-    out += "精选主题歌单，每天换一批";
+    out += rt.e(rt.x("playlistsAi ? 'AI 现编的主题，和榜单不重样' : 'AI 暂时没应答，先用这组备选'", data, scope));
     out += "</span>";
     out += "</div>";
     out += "<div" + " class=\"" + rt.s("link-btn " + rt.s(rt.x("curating ? 'link-btn--busy' : ''", data, scope))) + "\"" + " data-ev-tap=\"onRefreshCuration\"" + ">";
@@ -610,6 +616,11 @@ Object.assign(window.__MP_TPL__, {
         out += "<span" + " class=\"" + "pl__glyph" + "\"" + ">";
         out += rt.e(rt.x("item.glyph", data, scope));
         out += "</span>";
+        if (rt.x("item.ai", data, scope)) {
+          out += "<div" + " class=\"" + "pl__badge" + "\"" + ">";
+          out += "AI";
+          out += "</div>";
+        }
         out += "<div" + " class=\"" + "pl__play" + "\"" + ">";
         out += "<div" + " class=\"" + "ic-play" + "\"" + ">";
         out += "</div>";
@@ -639,6 +650,7 @@ Object.assign(window.__MP_TPL__, {
     out += "</div>";
     out += rt.comp("mini-player", {"item":rt.x("playerItem", data, scope),"playing":rt.x("playerPlaying", data, scope),"loading":rt.x("playerLoading", data, scope),"progress":rt.x("playerProgress", data, scope),"queueCount":rt.x("queueCount", data, scope)}, {"open":"onOpenPlayer","toggle":"onToggle","queue":"onOpenQueue"}, {});
     out += rt.comp("app-drawer", {"show":rt.x("showDrawer", data, scope),"active":"home"}, {"close":"onCloseDrawer"}, {});
+    out += "</div>";
   return out;
 },
   "pages/me/me": function(data, rt, scope) {
@@ -664,8 +676,13 @@ Object.assign(window.__MP_TPL__, {
     out += "<span" + " class=\"" + "me-hero__name" + "\"" + ">";
     out += "Meting Player";
     out += "</span>";
-    out += "<span" + " class=\"" + "me-hero__sub" + "\"" + ">";
-    out += "本地收藏 · 多音源播放";
+    out += "<span" + " class=\"" + "me-hero__sub" + "\"" + " data-ev-tap=\"onLoginTap\"" + ">";
+    out += rt.e(rt.x("loginText", data, scope));
+    out += "</span>";
+    out += "</div>";
+    out += "<div" + " class=\"" + rt.s("me-hero__badge " + rt.s(rt.x("loggedIn ? 'is-on' : ''", data, scope))) + "\"" + " data-ev-tap=\"onLoginTap\"" + ">";
+    out += "<span" + ">";
+    out += rt.e(rt.x("loggedIn ? '已登录' : '未登录'", data, scope));
     out += "</span>";
     out += "</div>";
     out += "</div>";
@@ -696,6 +713,14 @@ Object.assign(window.__MP_TPL__, {
     out += "</div>";
     out += "</div>";
     out += "</div>";
+    out += "<div" + " class=\"" + "notice" + "\"" + ">";
+    out += "<span" + " class=\"" + "chip chip--warn" + "\"" + ">";
+    out += "云端";
+    out += "</span>";
+    out += "<span" + " class=\"" + "notice__text" + "\"" + ">";
+    out += "收藏已保存到云端，换手机登录同一个微信也能看到；播放记录和搜索历史仍只存在本机。";
+    out += "</span>";
+    out += "</div>";
     out += "<div" + " id=\"" + "recentCard" + "\"" + " class=\"" + "card me-card" + "\"" + ">";
     out += "<div" + " class=\"" + "me-card__head" + "\"" + ">";
     out += "<span" + " class=\"" + "me-card__title" + "\"" + ">";
@@ -709,7 +734,7 @@ Object.assign(window.__MP_TPL__, {
     out += "</div>";
     if (rt.x("recent.length === 0", data, scope)) {
       out += "<div" + " class=\"" + "me-empty" + "\"" + ">";
-      out += "\r\n          还没有播放记录，去首页或搜索里点一首试试。\r\n        ";
+      out += "\n          还没有播放记录，去首页或搜索里点一首试试。\n        ";
       out += "</div>";
     }
     out += "<div" + " class=\"" + "tracklist" + "\"" + ">";
@@ -781,7 +806,7 @@ Object.assign(window.__MP_TPL__, {
     out += "</span>";
     out += "<div" + " class=\"" + "me-row__right" + "\"" + ">";
     out += "<span" + " class=\"" + "me-row__hint" + "\"" + ">";
-    out += "Meting 协议 · v0.8.1";
+    out += "Meting 协议 · v0.2.0";
     out += "</span>";
     out += "<div" + " class=\"" + "arrow" + "\"" + ">";
     out += "</div>";
@@ -790,7 +815,7 @@ Object.assign(window.__MP_TPL__, {
     out += "</div>";
     out += "<div" + " class=\"" + "me-foot" + "\"" + ">";
     out += "<span" + " class=\"" + "me-foot__text" + "\"" + ">";
-    out += "收藏与播放记录只保存在本机";
+    out += "收藏已同步到云端，播放记录只保存在本机";
     out += "</span>";
     out += "</div>";
     out += "</div>";
@@ -1257,25 +1282,86 @@ Object.assign(window.__MP_TPL__, {
         out += "</div>";
         out += "</div>";
       }
+      out += "<div" + " class=\"" + "ai" + "\"" + ">";
+      out += "<div" + " class=\"" + "ai__head" + "\"" + ">";
+      out += "<div" + " class=\"" + "ai__badge" + "\"" + ">";
+      out += "AI";
+      out += "</div>";
+      out += "<div" + " class=\"" + "ai__text" + "\"" + ">";
+      out += "<span" + " class=\"" + "ai__title" + "\"" + ">";
+      out += rt.e(rt.x("aiLoading ? '正在理解你的描述…' : '说不清想听什么？'", data, scope));
+      out += "</span>";
+      out += "<span" + " class=\"" + "ai__sub" + "\"" + ">";
+      out += "用一句话描述场景、心情或风格，AI 帮你找歌";
+      out += "</span>";
+      out += "</div>";
+      out += "</div>";
+      out += "<div" + " class=\"" + "ai__input-row" + "\"" + ">";
+      out += "<input" + " class=\"" + "ai__input" + "\"" + " value=\"" + rt.s(rt.s(rt.x("keyword", data, scope))) + "\"" + " placeholder=\"" + "例如：适合跑步的英文歌" + "\"" + " data-ev-input=\"onInput\"" + " data-ev-confirm=\"onAi\"" + " autocomplete=\"off\"" + ">";
+      out += "<div" + " class=\"" + rt.s("ai__go " + rt.s(rt.x("aiLoading ? 'ai__go--busy' : ''", data, scope))) + "\"" + " data-ev-tap=\"onAi\"" + ">";
+      out += rt.e(rt.x("aiLoading ? '思考中' : '帮我找'", data, scope));
+      out += "</div>";
+      out += "</div>";
+      out += "<div" + " class=\"" + "ai__examples" + "\"" + ">";
+      {
+        const __prevScope = scope;
+        const __src_0_0 = rt.x("aiExamples", data, scope);
+        scope = Object.assign({}, scope);
+        for (const index of rt.keys(__src_0_0)) {
+          scope["item"] = rt.at(__src_0_0, index);
+          scope["index"] = index;
+          out += "<div" + " class=\"" + "ai__example" + "\"" + " data-word=\"" + rt.s(rt.s(rt.x("item", data, scope))) + "\"" + " data-ev-tap=\"onAiExample\"" + ">";
+          out += rt.e(rt.x("item", data, scope));
+          out += "</div>";
+        }
+        scope = __prevScope;
+      }
+      out += "</div>";
+      out += "</div>";
+      out += "<div" + " class=\"" + "hint-card" + "\"" + ">";
       out += "<span" + " class=\"" + "hint-card__title" + "\"" + ">";
       out += "关于版权";
       out += "</span>";
       out += "<span" + " class=\"" + "hint-card__text" + "\"" + ">";
       out += "搜索结果来自各音乐平台公开接口，部分曲目可能因为版权限制无法播放，可以切换音源再试。";
       out += "</span>";
+      out += "</div>";
     }
-    out += "</div>";
-    {
-      const __prevScope = scope;
-      const __src_0_0 = rt.x("[1, 2, 3, 4, 5]", data, scope);
-      scope = Object.assign({}, scope);
-      for (const index of rt.keys(__src_0_0)) {
-        scope["item"] = rt.at(__src_0_0, index);
-        scope["index"] = index;
-        out += "<div" + " class=\"" + "skeleton sk-row" + "\"" + ">";
-        out += "</div>";
+    if (rt.x("aiNote", data, scope)) {
+      out += "<div" + " class=\"" + "ai-note" + "\"" + ">";
+      out += "<div" + " class=\"" + "ai-note__badge" + "\"" + ">";
+      out += "AI";
+      out += "</div>";
+      out += "<div" + " class=\"" + "ai-note__main" + "\"" + ">";
+      out += "<span" + " class=\"" + "ai-note__title" + "\"" + ">";
+      out += rt.e(rt.x("aiNote", data, scope));
+      out += "</span>";
+      if (rt.x("aiKeywords.length > 1", data, scope)) {
+        out += "<span" + " class=\"" + "ai-note__sub" + "\"" + ">";
+        out += "试过：" + rt.e(rt.x("aiKeywords", data, scope));
+        out += "</span>";
       }
-      scope = __prevScope;
+      out += "</div>";
+      out += "<div" + " class=\"" + "ai-note__action" + "\"" + " data-ev-tap=\"onAiRetry\"" + ">";
+      out += "换个说法";
+      out += "</div>";
+      out += "</div>";
+    }
+    if (rt.x("loading", data, scope)) {
+      out += "<div" + " class=\"" + "skeleton-list" + "\"" + ">";
+      {
+        const __prevScope = scope;
+        const __src_0_0 = rt.x("[1, 2, 3, 4, 5]", data, scope);
+        scope = Object.assign({}, scope);
+        for (const index of rt.keys(__src_0_0)) {
+          scope["item"] = rt.at(__src_0_0, index);
+          scope["index"] = index;
+          out += "<div" + " class=\"" + "skeleton sk-row" + "\"" + ">";
+          out += "</div>";
+        }
+        scope = __prevScope;
+      }
+      out += "</div>";
     }
     out += "<div" + " class=\"" + "error-card" + "\"" + ">";
     out += "<span" + " class=\"" + "error-card__title" + "\"" + ">";
@@ -1360,6 +1446,7 @@ Object.assign(window.__MP_TPL__, {
     out += "</div>";
     out += rt.comp("mini-player", {"item":rt.x("playerItem", data, scope),"playing":rt.x("playerPlaying", data, scope),"loading":rt.x("playerLoading", data, scope),"progress":rt.x("playerProgress", data, scope),"queueCount":rt.x("queueCount", data, scope)}, {"open":"onOpenPlayer","toggle":"onToggle","queue":"onOpenQueue"}, {});
     out += rt.comp("app-drawer", {"show":rt.x("showDrawer", data, scope),"active":"search"}, {"close":"onCloseDrawer"}, {});
+    out += "</div>";
   return out;
 },
   "pages/settings/settings": function(data, rt, scope) {
@@ -1538,13 +1625,129 @@ Object.assign(window.__MP_TPL__, {
       out += "</div>";
     }
     out += "</div>";
+    out += "<div" + " class=\"" + "set-card" + "\"" + ">";
+    out += "<span" + " class=\"" + "set-card__title" + "\"" + ">";
+    out += "音源诊断";
+    out += "</span>";
     out += "<span" + " class=\"" + "set-hint" + "\"" + ">";
-    out += "如部分音源直链在你的网络下不稳定，可自建 302 音频中转并填在这里；留空表示直连。";
+    out += "逐层排查：接口能不能搜到歌 → 能不能解析出直链 → 直链在手机上能不能播 → 每家实例各自通不通 → iTunes 试听兜底通不通。放不出声时先跑一遍。";
+    out += "</span>";
+    out += "<div" + " class=\"" + "diag" + "\"" + ">";
+    {
+      const __prevScope = scope;
+      const __src_0_0 = rt.x("diagSteps", data, scope);
+      scope = Object.assign({}, scope);
+      for (const index of rt.keys(__src_0_0)) {
+        scope["item"] = rt.at(__src_0_0, index);
+        scope["index"] = index;
+        out += "<div" + " class=\"" + "diag__row" + "\"" + ">";
+        out += "<div" + " class=\"" + rt.s("diag__dot diag__dot--" + rt.s(rt.x("item.status", data, scope))) + "\"" + ">";
+        out += "</div>";
+        out += "<div" + " class=\"" + "diag__text" + "\"" + ">";
+        out += "<span" + " class=\"" + "diag__label" + "\"" + ">";
+        out += rt.e(rt.x("item.label", data, scope));
+        out += "</span>";
+        out += "<span" + " class=\"" + "diag__detail" + "\"" + ">";
+        out += rt.e(rt.x("item.detail", data, scope));
+        out += "</span>";
+        out += "</div>";
+        out += "</div>";
+      }
+      scope = __prevScope;
+    }
+    if (rt.x("diagSteps.length === 0", data, scope)) {
+      out += "<span" + " class=\"" + "diag__empty" + "\"" + ">";
+      out += "还没跑过诊断";
+      out += "</span>";
+    }
+    out += "</div>";
+    if (rt.x("diagDownloadHosts.length > 0", data, scope)) {
+      out += "<div" + " class=\"" + "diag__hosts" + "\"" + ">";
+      out += "<span" + " class=\"" + "diag__hosts-title" + "\"" + ">";
+      out += "需要加入 downloadFile 合法域名的地址";
+      out += "</span>";
+      {
+        const __prevScope = scope;
+        const __src_0_3 = rt.x("diagDownloadHosts", data, scope);
+        scope = Object.assign({}, scope);
+        for (const index of rt.keys(__src_0_3)) {
+          scope["item"] = rt.at(__src_0_3, index);
+          scope["index"] = index;
+          out += "<div" + " class=\"" + "host" + "\"" + " data-host=\"" + rt.s(rt.s(rt.x("item", data, scope))) + "\"" + " data-ev-tap=\"onCopyHost\"" + ">";
+          out += "<span" + " class=\"" + "host__text" + "\"" + ">";
+          out += rt.e(rt.x("item", data, scope));
+          out += "</span>";
+          out += "<span" + " class=\"" + "host__copy" + "\"" + ">";
+          out += "复制";
+          out += "</span>";
+          out += "</div>";
+        }
+        scope = __prevScope;
+      }
+      out += "<span" + " class=\"" + "diag__hosts-tip" + "\"" + ">";
+      out += "小程序后台 → 开发管理 → 开发设置 → 服务器域名 → downloadFile 合法域名。酷狗走同源流，只需第一项；网易云会跳到 m7xx / m8xx 那 8 台，也必须一起加。";
+      out += "</span>";
+      out += "</div>";
+    }
+    if (rt.x("diagRequestHosts.length > 0", data, scope)) {
+      out += "<div" + " class=\"" + "diag__hosts" + "\"" + ">";
+      out += "<span" + " class=\"" + "diag__hosts-title" + "\"" + ">";
+      out += "需要加入 request 合法域名的地址";
+      out += "</span>";
+      {
+        const __prevScope = scope;
+        const __src_0_3 = rt.x("diagRequestHosts", data, scope);
+        scope = Object.assign({}, scope);
+        for (const index of rt.keys(__src_0_3)) {
+          scope["item"] = rt.at(__src_0_3, index);
+          scope["index"] = index;
+          out += "<div" + " class=\"" + "host" + "\"" + " data-host=\"" + rt.s(rt.s(rt.x("item", data, scope))) + "\"" + " data-ev-tap=\"onCopyHost\"" + ">";
+          out += "<span" + " class=\"" + "host__text" + "\"" + ">";
+          out += rt.e(rt.x("item", data, scope));
+          out += "</span>";
+          out += "<span" + " class=\"" + "host__copy" + "\"" + ">";
+          out += "复制";
+          out += "</span>";
+          out += "</div>";
+        }
+        scope = __prevScope;
+      }
+      out += "<span" + " class=\"" + "diag__hosts-tip" + "\"" + ">";
+      out += "同一页面里的「request 合法域名」，这几项都要加，少一个对应的备用源就用不上";
+      out += "</span>";
+      out += "</div>";
+    }
+    out += "<div" + " class=\"" + "btn-row" + "\"" + ">";
+    out += "<div" + " class=\"" + "btn btn--solid" + "\"" + " data-ev-tap=\"onRunDiagnose\"" + ">";
+    out += "\n              " + rt.e(rt.x("diagRunning ? '诊断中…' : '开始诊断'", data, scope)) + "\n            ";
+    out += "</div>";
+    out += "</div>";
+    out += "</div>";
+    out += "<div" + " class=\"" + "set-card" + "\"" + ">";
+    out += "<span" + " class=\"" + "set-card__title" + "\"" + ">";
+    out += "音频中转地址";
+    out += "</span>";
+    out += "<span" + " class=\"" + "set-hint" + "\"" + ">";
+    out += "各平台 CDN 域名（" + rt.e(rt.x("whitelistTip", data, scope)) + " 等）经常变，逐个加白名单很难维护。自建一个 302 中转后只填这里，白名单里只需要你自己的域名。留空表示直连。";
     out += "</span>";
     out += "<input" + " class=\"" + "field" + "\"" + " value=\"" + rt.s(rt.s(rt.x("proxyInput", data, scope))) + "\"" + " placeholder=\"" + "https://your-domain.com/audio?url={url}" + "\"" + " data-ev-input=\"onProxyInput\"" + " autocomplete=\"off\"" + ">";
     out += "<div" + " class=\"" + "btn-row" + "\"" + ">";
     out += "<div" + " class=\"" + "btn btn--ghost" + "\"" + " data-ev-tap=\"onSaveProxy\"" + ">";
     out += "保存";
+    out += "</div>";
+    out += "</div>";
+    out += "</div>";
+    out += "<div" + " class=\"" + "set-card" + "\"" + ">";
+    out += "<div" + " class=\"" + "set-row" + "\"" + ">";
+    out += "<div" + " class=\"" + "set-row__text" + "\"" + ">";
+    out += "<span" + " class=\"" + "set-label" + "\"" + ">";
+    out += "AI 智能搜索";
+    out += "</span>";
+    out += "<span" + " class=\"" + "set-hint" + "\"" + ">";
+    out += "使用 " + rt.e(rt.x("aiModel", data, scope)) + " 把一句话转换成搜索条件";
+    out += "</span>";
+    out += "</div>";
+    out += rt.switch(rt.x("settings.aiEnabled", data, scope), "#0e7d8c", " data-ev-change=\"onAiToggle\"");
     out += "</div>";
     out += "</div>";
     out += "<div" + " class=\"" + "set-card" + "\"" + ">";
@@ -1648,6 +1851,14 @@ Object.assign(window.__MP_TPL__, {
     out += "</div>";
     out += "<div" + " class=\"" + "divider" + "\"" + ">";
     out += "</div>";
+    out += "<div" + " class=\"" + "act" + "\"" + " data-ev-tap=\"onShowPlaybackLog\"" + ">";
+    out += "<span" + " class=\"" + "act__label" + "\"" + ">";
+    out += "后台连播自检";
+    out += "</span>";
+    out += "<span" + " class=\"" + "act__hint" + "\"" + ">";
+    out += rt.e(rt.x("bgSummary", data, scope)) + "，点开看时间线";
+    out += "</span>";
+    out += "</div>";
     out += "<div" + " class=\"" + "divider" + "\"" + ">";
     out += "</div>";
     out += "<div" + " class=\"" + "act" + "\"" + " data-ev-tap=\"onClearSearchHistory\"" + ">";
@@ -1687,7 +1898,7 @@ Object.assign(window.__MP_TPL__, {
     out += "会重置接口地址、主题与全部本地记录，操作不可撤销。";
     out += "</span>";
     out += "<div" + " class=\"" + "btn btn--line btn--danger" + "\"" + " data-ev-tap=\"onResetAll\"" + ">";
-    out += "\r\n            恢复默认设置\r\n          ";
+    out += "\n            恢复默认设置\n          ";
     out += "</div>";
     out += "</div>";
     out += "<div" + " class=\"" + "about-hero" + "\"" + ">";
@@ -1705,7 +1916,7 @@ Object.assign(window.__MP_TPL__, {
     out += "Meting Player";
     out += "</span>";
     out += "<span" + " class=\"" + "about-hero__sub" + "\"" + ">";
-    out += "多音源在线音乐播放器 · Android 版";
+    out += "多音源在线音乐播放器 · 微信小程序教育版";
     out += "</span>";
     out += "</div>";
     out += "<div" + " class=\"" + "set-card" + "\"" + ">";
@@ -1715,6 +1926,26 @@ Object.assign(window.__MP_TPL__, {
     out += "</span>";
     out += "<span" + " class=\"" + "set-value" + "\"" + ">";
     out += "v" + rt.e(rt.x("appVersion", data, scope));
+    out += "</span>";
+    out += "</div>";
+    out += "<div" + " class=\"" + "divider" + "\"" + ">";
+    out += "</div>";
+    out += "<div" + " class=\"" + "set-row" + "\"" + ">";
+    out += "<span" + " class=\"" + "set-label" + "\"" + ">";
+    out += "AppID";
+    out += "</span>";
+    out += "<span" + " class=\"" + "set-value" + "\"" + ">";
+    out += rt.e(rt.x("appId", data, scope));
+    out += "</span>";
+    out += "</div>";
+    out += "<div" + " class=\"" + "divider" + "\"" + ">";
+    out += "</div>";
+    out += "<div" + " class=\"" + "set-row" + "\"" + ">";
+    out += "<span" + " class=\"" + "set-label" + "\"" + ">";
+    out += "AI 模型";
+    out += "</span>";
+    out += "<span" + " class=\"" + "set-value" + "\"" + ">";
+    out += rt.e(rt.x("aiModel", data, scope));
     out += "</span>";
     out += "</div>";
     out += "<div" + " class=\"" + "divider" + "\"" + ">";
